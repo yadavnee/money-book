@@ -18,6 +18,9 @@ import {
   Wallet,
   Activity,
   Newspaper,
+  Menu,
+  Home,
+  BarChart3,
 } from 'lucide-react';
 import { AtmosphericGrid3D, type SpatialMotionState } from './components/AtmosphericGrid3D';
 import { ChartsPanel } from './components/ChartsPanel';
@@ -70,6 +73,7 @@ export const App: React.FC = () => {
   const [indiaNews, setIndiaNews] = useState<IndiaNewsPayload | null>(null);
   const [newsLoading, setNewsLoading] = useState(false);
   const [selectedNewsArticle, setSelectedNewsArticle] = useState<IndiaNewsItem | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authToken, setAuthToken] = useState<string | null>(() => {
     const params = new URLSearchParams(window.location.search);
     const urlToken = params.get('auth_token');
@@ -249,6 +253,7 @@ export const App: React.FC = () => {
   }, [activeTheme]);
 
   const scrollToChapter = (id: string) => {
+    setMobileMenuOpen(false);
     if (id === 'india-news') {
       setViewMode('news');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -267,6 +272,7 @@ export const App: React.FC = () => {
   };
 
   const handleOpenNewsPage = (article?: IndiaNewsItem) => {
+    setMobileMenuOpen(false);
     if (article) setSelectedNewsArticle(article);
     setViewMode('news');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -783,14 +789,14 @@ export const App: React.FC = () => {
             </button>
           )}
 
-          <button type="button" className="btn-mini" onClick={() => setScannerOpen(true)} title="Scan UPI QR or Merchant">
+          <button type="button" className="btn-mini desktop-only-action" onClick={() => setScannerOpen(true)} title="Scan UPI QR or Merchant">
             <QrCode size={14} />
             <span>Scan QR</span>
           </button>
 
           <button
             type="button"
-            className="btn-primary"
+            className="btn-primary desktop-only-action"
             onClick={() => {
               setEditingTx(null);
               setModalOpen(true);
@@ -799,8 +805,119 @@ export const App: React.FC = () => {
             <Plus size={14} />
             <span>Log Entry</span>
           </button>
+
+          <button
+            type="button"
+            className={`icon-btn mobile-menu-btn ${mobileMenuOpen ? 'dock-btn-active' : ''}`}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
         </div>
       </header>
+
+      {/* Mobile Slide-Down Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="mobile-drawer" role="dialog" aria-label="Mobile menu">
+          <div className="mobile-drawer-kpi">
+            <div>
+              <span>Net Liquidity</span>
+              <strong>{formatINR(snapshot.totals.netBalance, 2)}</strong>
+            </div>
+            <div>
+              <span>Daily Cap</span>
+              <strong className={dailyPct >= 95 ? 'text-expense' : 'text-income'}>{dailyPct.toFixed(0)}%</strong>
+            </div>
+          </div>
+
+          <div className="mobile-drawer-links">
+            {CHAPTERS.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                className={viewMode === 'treasury' && activeChapter === idx ? 'mobile-link-active' : ''}
+                onClick={() => scrollToChapter(ch.id)}
+              >
+                <span>{ch.label}</span>
+                <ArrowUpRight size={13} />
+              </button>
+            ))}
+            <button
+              type="button"
+              className={viewMode === 'news' ? 'mobile-link-active' : ''}
+              onClick={() => handleOpenNewsPage()}
+            >
+              <span>India Economy News</span>
+              <ArrowUpRight size={13} />
+            </button>
+          </div>
+
+          <div className="mobile-drawer-actions">
+            <button type="button" className="btn-mini" onClick={() => { setMobileMenuOpen(false); handleExportLedgerCsv(); }}>
+              <span>Export CSV</span>
+            </button>
+            <button type="button" className="btn-mini" onClick={() => { setMobileMenuOpen(false); setCmdOpen(true); }}>
+              <Search size={13} />
+              <span>Command Search</span>
+            </button>
+            {authUser ? (
+              <button type="button" className="btn-mini" onClick={() => { setMobileMenuOpen(false); handleLogout(); }}>
+                <LogOut size={13} />
+                <span>Sign Out ({authUser.name})</span>
+              </button>
+            ) : (
+              <button type="button" className="btn-primary" onClick={() => { setMobileMenuOpen(false); setAuthModalOpen(true); }}>
+                <User size={13} />
+                <span>Sign In / Sync</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Thumb-Friendly Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-bar" aria-label="Mobile quick navigation">
+        <button
+          type="button"
+          className={viewMode === 'treasury' && activeChapter === 0 ? 'mob-tab-active' : ''}
+          onClick={() => scrollToChapter('hero')}
+        >
+          <Home size={16} />
+          <span>Overview</span>
+        </button>
+        <button
+          type="button"
+          className={viewMode === 'treasury' && activeChapter === 1 ? 'mob-tab-active' : ''}
+          onClick={() => scrollToChapter('rhythm')}
+        >
+          <BarChart3 size={16} />
+          <span>Cashflow</span>
+        </button>
+        <button
+          type="button"
+          className={viewMode === 'news' ? 'mob-tab-active' : ''}
+          onClick={() => handleOpenNewsPage()}
+        >
+          <Newspaper size={16} />
+          <span>India News</span>
+        </button>
+        <button type="button" onClick={() => setScannerOpen(true)}>
+          <QrCode size={16} />
+          <span>Scan QR</span>
+        </button>
+        <button
+          type="button"
+          className="mob-tab-primary"
+          onClick={() => {
+            setEditingTx(null);
+            setModalOpen(true);
+          }}
+        >
+          <Plus size={16} />
+          <span>Log</span>
+        </button>
+      </nav>
 
       {/* Toast Notification Banner */}
       {toast && (

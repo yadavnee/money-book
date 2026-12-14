@@ -388,7 +388,7 @@ const CameraRig: React.FC<CameraRigProps> = ({
   selectedCategory,
 }) => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const animatingRef = useRef(false);
   const userDraggingRef = useRef(false);
   const targetVec = useMemo(() => new THREE.Vector3(), []);
@@ -423,12 +423,17 @@ const CameraRig: React.FC<CameraRigProps> = ({
         animatingRef.current = false;
       }
     } else if (!userDraggingRef.current && !selectedCategory) {
+      const isPortrait = size.width < 680;
+      const baseRadius = isPortrait ? 35.8 : 27.6;
+      const baseElevation = isPortrait ? 16.5 : 13.8;
+      const baseTargetY = isPortrait ? 3.9 : 3.35;
+
       const angle = scrollProgress * Math.PI * 0.95 + pointerX * 0.14;
-      const radius = 27.6 - Math.sin(scrollProgress * Math.PI) * 7.2;
-      const elevation = 13.8 - scrollProgress * 6.4 + pointerY * 1.1;
+      const radius = baseRadius - Math.sin(scrollProgress * Math.PI) * 7.2;
+      const elevation = baseElevation - scrollProgress * 6.4 + pointerY * 1.1;
 
       scrollCamPos.set(Math.sin(angle) * radius, Math.max(4.0, elevation), Math.cos(angle) * radius);
-      scrollTarget.set(pointerX * 0.85, 3.35 - scrollProgress * 2.9 + pointerY * 0.3, 0);
+      scrollTarget.set(pointerX * 0.85, baseTargetY - scrollProgress * 2.9 + pointerY * 0.3, 0);
 
       const alpha = 1 - Math.exp(-delta * 7.5);
       controls.target.lerp(scrollTarget, alpha);
@@ -818,13 +823,17 @@ export const AtmosphericGrid3D: React.FC<AtmosphericGrid3DProps> = ({
   motionRef,
   showDock = true,
 }) => {
-  const overviewTarget: [number, number, number] = useMemo(() => [0, 3.35, 0], []);
+  const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 680;
+  const overviewTarget: [number, number, number] = useMemo(
+    () => [0, isMobileViewport ? 3.9 : 3.35, 0],
+    [isMobileViewport]
+  );
 
-  const [cameraDistance, setCameraDistance] = useState(26.2);
+  const [cameraDistance, setCameraDistance] = useState(isMobileViewport ? 35.8 : 26.2);
   const [detailedClusterCount, setDetailedClusterCount] = useState(0);
   const [visibleMap, setVisibleMap] = useState<Record<string, boolean>>({});
   const [focusTarget, setFocusTarget] = useState<[number, number, number] | null>(overviewTarget);
-  const [desiredDistance, setDesiredDistance] = useState<number | null>(26.2);
+  const [desiredDistance, setDesiredDistance] = useState<number | null>(isMobileViewport ? 35.8 : 26.2);
   const [showThresholdSlider, setShowThresholdSlider] = useState(false);
   const [wheelZoomEnabled, setWheelZoomEnabled] = useState(false);
   const [timePhase, setTimePhase] = useState(0);
@@ -893,7 +902,8 @@ export const AtmosphericGrid3D: React.FC<AtmosphericGrid3DProps> = ({
   const handleResetView = () => {
     onSelectCategory(null);
     setFocusTarget(overviewTarget);
-    setDesiredDistance(Math.max(26.2, zoomThreshold + 8.2));
+    const minDist = window.innerWidth < 680 ? 35.8 : 26.2;
+    setDesiredDistance(Math.max(minDist, zoomThreshold + 8.2));
   };
 
   const handleZoomIntoCards = () => {
@@ -910,9 +920,9 @@ export const AtmosphericGrid3D: React.FC<AtmosphericGrid3DProps> = ({
   const inCardMode = detailedClusterCount > 0 || cameraDistance <= zoomThreshold;
 
   return (
-    <div className="viewport-3d-shell">
+    <div className="viewport-3d-shell" style={{ touchAction: wheelZoomEnabled ? 'none' : 'pan-y' }}>
       <Canvas
-        camera={{ position: [0, 13.8, 27.6], fov: 44 }}
+        camera={{ position: [0, isMobileViewport ? 16.5 : 13.8, isMobileViewport ? 35.8 : 27.6], fov: isMobileViewport ? 48 : 44 }}
         dpr={[1, 1.75]}
         gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       >
