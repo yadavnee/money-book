@@ -1,13 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { connectDatabase, seedIfEmpty, verifyAuditChain } from '../server/db.js';
 import { runDailyBudgetCheck, updateHabitOnLog, getDashboardSnapshot } from '../server/financeEngine.js';
 import { createApp } from '../server/index.js';
 
-const TEST_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
+const envPath = path.resolve(process.cwd(), '.env');
+if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(envPath);
+}
+
+const TEST_URI = process.env.MONGODB_URI;
+if (!TEST_URI) {
+  throw new Error('MONGODB_URI environment variable is required to run database tests.');
+}
 
 async function withTestDb(nameSuffix, fn) {
-  const dbName = `lumina_ledger_test_${nameSuffix}_${Date.now()}`;
+  const dbName = `ll_t_${nameSuffix}_${String(Date.now()).slice(-7)}`;
   const { client, db } = await connectDatabase(TEST_URI, dbName);
   try {
     await fn(db);

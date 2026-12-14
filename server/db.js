@@ -48,47 +48,55 @@ async function dropLegacyIdIndexIfNeeded(collection) {
 }
 
 export async function connectDatabase(
-  uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017',
+  uri = process.env.MONGODB_URI,
   dbName = process.env.MONGODB_DB || 'lumina_ledger'
 ) {
+  if (!uri) {
+    throw new Error('MONGODB_URI environment variable is required. Configure it in .env or Render Environment Variables.');
+  }
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db(dbName);
+  try {
+    const db = client.db(dbName);
 
-  const scopedCollections = [
-    'transactions',
-    'transaction_audit_log',
-    'recurring_payments',
-    'savings_goals',
-    'alerts',
-    'budget_settings',
-    'habit_state',
-  ];
+    const scopedCollections = [
+      'transactions',
+      'transaction_audit_log',
+      'recurring_payments',
+      'savings_goals',
+      'alerts',
+      'budget_settings',
+      'habit_state',
+    ];
 
-  // Tag any unowned seeded documents as 'guest' and drop single-field unique id_1 indexes so each user has isolated sequences
-  await Promise.all(
-    scopedCollections.map(async (name) => {
-      await dropLegacyIdIndexIfNeeded(db.collection(name));
-      await db.collection(name).updateMany({ user_id: { $exists: false } }, { $set: { user_id: 'guest' } });
-    })
-  );
+    // Tag any unowned seeded documents as 'guest' and drop single-field unique id_1 indexes so each user has isolated sequences
+    await Promise.all(
+      scopedCollections.map(async (name) => {
+        await dropLegacyIdIndexIfNeeded(db.collection(name));
+        await db.collection(name).updateMany({ user_id: { $exists: false } }, { $set: { user_id: 'guest' } });
+      })
+    );
 
-  await Promise.all([
-    db.collection('transactions').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    db.collection('transactions').createIndex({ user_id: 1, occurred_at: -1, id: -1 }),
-    db.collection('transactions').createIndex({ user_id: 1, status: 1 }),
-    db.collection('transaction_audit_log').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    db.collection('recurring_payments').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    db.collection('recurring_payments').createIndex({ user_id: 1, active: 1, next_due_date: 1 }),
-    db.collection('savings_goals').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    db.collection('alerts').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    db.collection('alerts').createIndex({ user_id: 1, dedupe_key: 1 }),
-    db.collection('budget_settings').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    db.collection('habit_state').createIndex({ user_id: 1, id: 1 }, { unique: true }),
-    createAuthIndexes(db),
-  ]);
+    await Promise.all([
+      db.collection('transactions').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      db.collection('transactions').createIndex({ user_id: 1, occurred_at: -1, id: -1 }),
+      db.collection('transactions').createIndex({ user_id: 1, status: 1 }),
+      db.collection('transaction_audit_log').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      db.collection('recurring_payments').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      db.collection('recurring_payments').createIndex({ user_id: 1, active: 1, next_due_date: 1 }),
+      db.collection('savings_goals').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      db.collection('alerts').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      db.collection('alerts').createIndex({ user_id: 1, dedupe_key: 1 }),
+      db.collection('budget_settings').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      db.collection('habit_state').createIndex({ user_id: 1, id: 1 }, { unique: true }),
+      createAuthIndexes(db),
+    ]);
 
-  return { client, db };
+    return { client, db };
+  } catch (err) {
+    await client.close().catch(() => {});
+    throw err;
+  }
 }
 
 export async function getNextId(db, sequenceName, userId = 'guest') {
