@@ -16,16 +16,16 @@ if (dns.getServers().every((s) => s === '127.0.0.1' || s === '::1')) {
 }
 
 export const CATEGORIES = [
-  { id: 'Food & Dining', type: 'expense', color: '#d4945a', clusterPos: [-7.8, 1.0, -1.8] },
-  { id: 'Housing & Bills', type: 'expense', color: '#7098c8', clusterPos: [7.6, 1.7, -4.4] },
-  { id: 'Transport', type: 'expense', color: '#9c8ac4', clusterPos: [-7.6, 0.8, 4.4] },
-  { id: 'Utilities', type: 'expense', color: '#6ba8ad', clusterPos: [7.6, 1.0, 4.4] },
-  { id: 'Health & Wellness', type: 'expense', color: '#69ad8d', clusterPos: [1.0, 1.85, -8.4] },
-  { id: 'Entertainment', type: 'expense', color: '#c4849a', clusterPos: [-4.9, 0.65, 7.2] },
-  { id: 'Shopping', type: 'expense', color: '#c9b16d', clusterPos: [3.6, 0.7, 7.2] },
-  { id: 'Savings Transfer', type: 'expense', color: '#829bc4', clusterPos: [0, 2.3, 3.6] },
-  { id: 'Salary & Primary', type: 'income', color: '#6db58e', clusterPos: [-6.8, 2.4, -5.6] },
-  { id: 'Freelance & Yield', type: 'income', color: '#5fa89d', clusterPos: [4.2, 2.3, 0.4] },
+  { id: 'Food & Dining', type: 'expense', color: '#fb923c', clusterPos: [-7.8, 1.0, -1.8] },
+  { id: 'Housing & Bills', type: 'expense', color: '#818cf8', clusterPos: [7.6, 1.7, -4.4] },
+  { id: 'Transport', type: 'expense', color: '#a78bfa', clusterPos: [-7.6, 0.8, 4.4] },
+  { id: 'Utilities', type: 'expense', color: '#38bdf8', clusterPos: [7.6, 1.0, 4.4] },
+  { id: 'Health & Wellness', type: 'expense', color: '#2dd4bf', clusterPos: [1.0, 1.85, -8.4] },
+  { id: 'Entertainment', type: 'expense', color: '#f43f5e', clusterPos: [-4.9, 0.65, 7.2] },
+  { id: 'Shopping', type: 'expense', color: '#facc15', clusterPos: [3.6, 0.7, 7.2] },
+  { id: 'Savings Transfer', type: 'expense', color: '#60a5fa', clusterPos: [0, 2.3, 3.6] },
+  { id: 'Salary & Primary', type: 'income', color: '#10b981', clusterPos: [-6.8, 2.4, -5.6] },
+  { id: 'Freelance & Yield', type: 'income', color: '#34d399', clusterPos: [4.2, 2.3, 0.4] },
 ];
 
 export function userFilter(userId = 'guest') {

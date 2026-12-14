@@ -245,12 +245,28 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
               {expenseCategories.map((cat, idx) => {
                 const pct = (cat.total / totalExpense) * 100;
                 const catLimit = budget.category_limits?.[cat.category];
+                const capRatio = catLimit ? cat.total / catLimit : pct / 100;
+                const isSavingMove = cat.category === 'Savings Transfer';
+                const spendState = isSavingMove
+                  ? 'reserve'
+                  : capRatio >= 0.85 || pct >= 35
+                    ? 'high'
+                    : capRatio >= 0.55 || pct >= 18
+                      ? 'warn'
+                      : 'calm';
+                const stateLabel = isSavingMove
+                  ? 'SAVINGS'
+                  : spendState === 'high'
+                    ? 'HIGH SPEND'
+                    : spendState === 'warn'
+                      ? 'ELEVATED'
+                      : 'CONTROLLED';
                 const isSel = selectedCategory === cat.category;
                 return (
                   <button
                     key={cat.category}
                     type="button"
-                    className={`cat-bar-item ${isSel ? 'cat-bar-item-active' : ''}`}
+                    className={`cat-bar-item cat-state-${spendState} ${isSel ? 'cat-bar-item-active' : ''}`}
                     onMouseEnter={() => setHoveredCategory(cat.category)}
                     onMouseLeave={() => setHoveredCategory(null)}
                     onClick={() => onSelectCategory(isSel ? null : cat.category)}
@@ -259,10 +275,12 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({
                       <span className="cat-bar-name">
                         <span className="cat-rank">0{idx + 1}</span>
                         <span className="cluster-dot" style={{ backgroundColor: cat.color }} />
-                        {cat.category}
+                        <span className="cat-label-muted">{cat.category}</span>
+                        <span className={`cat-status-pill status-${spendState}`}>{stateLabel}</span>
                       </span>
                       <span className="cat-bar-val">
-                        {formatINR(cat.total)} <small>{pct.toFixed(0)}%</small>
+                        <strong className="cat-bar-amount-bold">{formatINR(cat.total)}</strong>{' '}
+                        <small className="cat-share-muted">{pct.toFixed(0)}%</small>
                       </span>
                     </div>
                     <div className="cat-bar-track">

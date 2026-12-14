@@ -146,6 +146,10 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     loadIndiaNews(false);
+    const timer = window.setInterval(() => {
+      loadIndiaNews(true);
+    }, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
   }, [loadIndiaNews]);
 
   // Global Cmd/Ctrl+K Command Palette shortcut
@@ -982,42 +986,50 @@ export const App: React.FC = () => {
         {/* Enterprise Verdict & Linked Accounts Bar */}
         <section className="accounts-verdict-bar" aria-label="Accounts summary">
           <div className="accounts-verdict-grid">
-            <div className="account-tile">
+            <div className={`account-tile ${snapshot.totals.netBalance >= 0 ? 'tile-state-surplus' : 'tile-state-alarm'}`}>
               <div className="account-tile-head">
                 <span>Primary Operating · ••4821</span>
                 <Landmark size={13} />
               </div>
-              <strong>{formatINR(snapshot.totals.netBalance, 2)}</strong>
+              <strong className="metric-primary">{formatINR(snapshot.totals.netBalance, 2)}</strong>
               <small className="text-income">+{savingsRatePct.toFixed(0)}% net retention ratio</small>
             </div>
 
-            <div className="account-tile">
+            <div className={`account-tile ${dailyPct >= 95 ? 'tile-state-alarm' : dailyPct >= 80 ? 'tile-state-warn' : 'tile-state-upi'}`}>
               <div className="account-tile-head">
                 <span>UPI Settlement · @lombard.upi</span>
                 <QrCode size={13} />
               </div>
-              <strong>{formatINR(snapshot.totals.dailySpend, 2)}</strong>
-              <small className={dailyPct >= 95 ? 'text-expense' : 'text-muted'}>
+              <strong className="metric-primary">{formatINR(snapshot.totals.dailySpend, 2)}</strong>
+              <small className={dailyPct >= 95 ? 'text-expense' : dailyPct >= 80 ? 'text-warn' : 'metric-muted-sub'}>
                 of {formatINR(snapshot.budget.daily_limit)} daily threshold
               </small>
             </div>
 
-            <div className="account-tile">
+            <div className="account-tile tile-state-reserve">
               <div className="account-tile-head">
                 <span>Committed Goal Reserves</span>
                 <Wallet size={13} />
               </div>
-              <strong>{formatINR(totalCommittedReserves)}</strong>
-              <small className="text-muted">{snapshot.savingsGoals.length} active capital targets</small>
+              <strong className="metric-primary">{formatINR(totalCommittedReserves)}</strong>
+              <small className="metric-muted-sub">{snapshot.savingsGoals.length} active capital targets</small>
             </div>
 
-            <div className="account-tile">
+            <div
+              className={`account-tile ${
+                snapshot.budget.monthly_limit > 0 && snapshot.totals.monthlySpend / snapshot.budget.monthly_limit >= 0.95
+                  ? 'tile-state-alarm'
+                  : snapshot.budget.monthly_limit > 0 && snapshot.totals.monthlySpend / snapshot.budget.monthly_limit >= 0.75
+                    ? 'tile-state-warn'
+                    : 'tile-state-calm'
+              }`}
+            >
               <div className="account-tile-head">
                 <span>Monthly Operating Outflow</span>
                 <Activity size={13} />
               </div>
-              <strong>{formatINR(snapshot.totals.monthlySpend, 2)}</strong>
-              <small className="text-muted">
+              <strong className="metric-primary">{formatINR(snapshot.totals.monthlySpend, 2)}</strong>
+              <small className="metric-muted-sub">
                 {snapshot.habits.current_streak}d active logging cadence
               </small>
             </div>

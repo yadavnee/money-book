@@ -401,11 +401,22 @@ export const LedgerAndAlertsPanel: React.FC<LedgerAndAlertsPanelProps> = ({
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <div className="ledger-list">
-              {filteredTx.map((tx) => (
-                <div key={tx.id} className={`ledger-row ${tx.status === 'voided' ? 'ledger-voided' : ''}`}>
+              {filteredTx.map((tx) => {
+                const isReserveMove = tx.category === 'Savings Transfer';
+                const rowTone =
+                  tx.type === 'income' ? 'ledger-income-row' : isReserveMove ? 'ledger-reserve-row' : 'ledger-expense-row';
+                const amtTone =
+                  tx.type === 'income' ? 'text-income' : isReserveMove ? 'text-reserve' : 'text-expense';
+                const kindBadge = tx.type === 'income' ? 'INFLOW' : isReserveMove ? 'SAVED' : 'SPEND';
+                return (
+                <div
+                  key={tx.id}
+                  className={`ledger-row ${rowTone} ${tx.status === 'voided' ? 'ledger-voided' : ''}`}
+                >
                   <div className="ledger-main">
                     <div className="ledger-title">
                       <span>{tx.title}</span>
+                      <span className={`tx-kind-pill kind-${kindBadge.toLowerCase()}`}>{kindBadge}</span>
                       {tx.status === 'voided' && <span className="void-tag">VOIDED</span>}
                     </div>
                     <div className="ledger-meta">
@@ -413,7 +424,7 @@ export const LedgerAndAlertsPanel: React.FC<LedgerAndAlertsPanelProps> = ({
                     </div>
                   </div>
                   <div className="ledger-right">
-                    <strong className={tx.type === 'income' ? 'text-income' : 'text-expense'}>
+                    <strong className={`ledger-amount-bold ${amtTone}`}>
                       {formatSignedINR(tx.amount, tx.type)}
                     </strong>
                     {tx.status === 'posted' && (
@@ -428,7 +439,8 @@ export const LedgerAndAlertsPanel: React.FC<LedgerAndAlertsPanelProps> = ({
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </>
         ) : (

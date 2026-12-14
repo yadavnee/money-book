@@ -153,6 +153,8 @@ export interface FxQuote {
   rate: number;
   unit: string;
   deltaLabel: string;
+  history?: number[];
+  changePct?: number;
 }
 
 export interface IndiaNewsItem {

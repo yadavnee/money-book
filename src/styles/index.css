@@ -7,11 +7,13 @@
   --bg-surface: #161a23;
   --border-hairline: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.2);
-  --text-main: #f4f5f7;
-  --text-muted: #8c95a6;
-  --income: #34d399;
-  --expense: #f87171;
-  --warn: #fbbf24;
+  --text-main: #f8fafc;
+  --text-muted: #727c8f;
+  --income: #10b981;
+  --expense: #f43f5e;
+  --warn: #f59e0b;
+  --reserve: #60a5fa;
+  --upi: #38bdf8;
   --font-serif: 'Instrument Sans', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -3837,4 +3839,357 @@ select {
     gap: 8px;
     text-align: center;
   }
+}
+
+/* Typography Hierarchy, Semantic Financial State Colors & Generous Breathing Room */
+.text-reserve {
+  color: var(--reserve);
+}
+
+.metric-muted-sub {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Distinct Primary vs Secondary Font Scale + Bold Numbers + Muted Labels */
+.account-tile-head span,
+.kpi-pro-cell span,
+.editorial-stat-strip span,
+.fx-card-top span,
+.origin-label,
+.cat-label-muted,
+.cat-bar-limit,
+.pace-foot-meta,
+.rec-meta,
+.ledger-meta,
+.spatial-card-cat {
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.account-tile .metric-primary {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin: 2px 0;
+}
+
+.kpi-pro-cell strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.editorial-stat-strip strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.fx-card strong {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cat-bar-amount-bold {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cat-share-muted {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.ledger-amount-bold {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rec-amt {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cluster-pill-name {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.cluster-pill-meta {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.origin-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Financial State Semantic Card Tints */
+.tile-state-surplus {
+  border-top: 2px solid var(--income);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--bg-panel) 65%);
+}
+
+.tile-state-upi {
+  border-top: 2px solid var(--upi);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--bg-panel) 65%);
+}
+
+.tile-state-reserve {
+  border-top: 2px solid var(--reserve);
+  background: linear-gradient(180deg, rgba(96, 165, 250, 0.09) 0%, var(--bg-panel) 65%);
+}
+
+.tile-state-calm {
+  border-top: 2px solid #2dd4bf;
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.07) 0%, var(--bg-panel) 65%);
+}
+
+.tile-state-warn {
+  border-top: 2px solid var(--warn);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, var(--bg-panel) 65%);
+}
+
+.tile-state-alarm {
+  border-top: 2px solid var(--expense);
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.12) 0%, var(--bg-panel) 65%);
+}
+
+/* Category Status Indicators & High-Spend Visual Differentiation */
+.cat-status-pill {
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-left: 4px;
+}
+
+.status-high {
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+.status-warn {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fcd34d;
+}
+
+.status-calm {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.status-reserve {
+  background: rgba(96, 165, 250, 0.15);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #93c5fd;
+}
+
+.cat-state-high {
+  border-left: 3px solid var(--expense);
+}
+
+.cat-state-warn {
+  border-left: 3px solid var(--warn);
+}
+
+.cat-state-reserve {
+  border-left: 3px solid var(--reserve);
+}
+
+.cat-state-calm {
+  border-left: 3px solid var(--income);
+}
+
+/* Ledger Row Type Coding (Inflow vs Reserve vs Spend) */
+.ledger-income-row {
+  border-left: 3px solid var(--income);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.06), var(--bg-surface) 38%);
+}
+
+.ledger-reserve-row {
+  border-left: 3px solid var(--reserve);
+  background: linear-gradient(90deg, rgba(96, 165, 250, 0.07), var(--bg-surface) 38%);
+}
+
+.ledger-expense-row {
+  border-left: 3px solid rgba(244, 63, 94, 0.72);
+}
+
+.tx-kind-pill {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+
+.kind-inflow {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+.kind-saved {
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+}
+
+.kind-spend {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+}
+
+/* Generous Padding Around Sections, Cards, Buttons & Space Between List Items */
+.editorial-section {
+  padding: 96px max(36px, 5vw);
+}
+
+.accounts-verdict-bar {
+  padding: 28px max(36px, 5vw);
+}
+
+.accounts-verdict-grid {
+  gap: 18px;
+}
+
+.account-tile {
+  padding: 18px 20px;
+  gap: 7px;
+}
+
+.panel-stack {
+  gap: 20px;
+}
+
+.glass-card,
+.oracle-card {
+  padding: 22px;
+}
+
+.category-bars-list,
+.ledger-list,
+.audit-list,
+.recurring-list,
+.alerts-list,
+.goals-list,
+.pace-bars,
+.news-feed-column {
+  gap: 12px;
+}
+
+.cat-bar-item,
+.ledger-row,
+.recurring-row,
+.alert-row,
+.audit-row {
+  padding: 12px 14px;
+}
+
+.btn-row,
+.editorial-cta-row,
+.modal-actions,
+.news-cat-pills,
+.oracle-quick-grid {
+  gap: 12px;
+}
+
+.dock-row-main,
+.dock-cats {
+  gap: 8px;
+}
+
+.btn-primary,
+.btn-mini,
+.btn-ghost,
+.btn-primary-sm {
+  padding: 8px 14px;
+}
+
+.btn-outlined,
+.btn-outlined-muted {
+  padding: 12px 22px;
+}
+
+.dock-btn,
+.cat-chip {
+  padding: 7px 12px;
+}
+
+.oracle-win-btn {
+  padding: 14px 16px;
+}
+
+/* Keep desktop header buttons crisp & single-line at 1280px */
+.editorial-nav .btn-primary,
+.editorial-nav .btn-mini {
+  padding: 6px 11px;
+}
+
+@media (max-width: 768px) {
+  .editorial-section {
+    padding: 50px 16px;
+  }
+  .accounts-verdict-bar {
+    padding: 18px 16px;
+  }
+  .glass-card,
+  .oracle-card {
+    padding: 16px;
+  }
+  .btn-primary,
+  .btn-mini {
+    padding: 8px 12px;
+  }
+}
+
+/* FX Sparkline & Live Delta Pills */
+.fx-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fx-spark-svg {
+  width: 96px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.fx-delta-pill {
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.fx-delta-up {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--income);
+}
+
+.fx-delta-down {
+  background: rgba(244, 63, 94, 0.14);
+  color: var(--expense);
 }

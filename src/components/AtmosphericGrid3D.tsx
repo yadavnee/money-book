@@ -693,7 +693,15 @@ const ClusterNode: React.FC<ClusterNodeProps> = ({
                       {tx.title}
                     </div>
                     <div className="spatial-card-bottom">
-                      <span className={`spatial-card-amount ${tx.type === 'income' ? 'text-income' : 'text-expense'}`}>
+                      <span
+                        className={`spatial-card-amount ${
+                          tx.category === 'Savings Transfer'
+                            ? 'text-reserve'
+                            : tx.type === 'income'
+                              ? 'text-income'
+                              : 'text-expense'
+                        }`}
+                      >
                         {formatSignedINR(tx.amount, tx.type)}
                       </span>
                       <div className="spatial-card-actions">

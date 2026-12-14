@@ -5,7 +5,6 @@ import {
   RefreshCw,
   Search,
   ArrowLeft,
-  Globe2,
   Clock,
   ExternalLink,
 } from 'lucide-react';
@@ -93,20 +92,48 @@ export const IndiaNewsPage: React.FC<IndiaNewsPageProps> = ({
           </div>
         </header>
 
-        {/* Live INR Exchange Rate Strip */}
+        {/* Live INR Exchange Rate Strip with 7D Sparklines */}
         <section className="fx-board-grid" aria-label="Live Indian Rupee FX Rates">
-          {(news?.fx?.quotes || []).map((q) => (
-            <div key={q.pair} className="fx-card">
-              <div className="fx-card-top">
-                <span>{q.pair}</span>
-                <Globe2 size={13} />
+          {(news?.fx?.quotes || []).map((q) => {
+            const pts = q.history && q.history.length >= 2 ? q.history : [q.rate * 0.997, q.rate * 0.999, q.rate];
+            const minV = Math.min(...pts);
+            const maxV = Math.max(...pts);
+            const span = Math.max(0.01, maxV - minV);
+            const sparkCoords = pts.map((v, i) => {
+              const x = (i / Math.max(1, pts.length - 1)) * 96;
+              const y = 24 - ((v - minV) / span) * 18;
+              return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+            const pct = q.changePct ?? 0;
+            const up = pct >= 0;
+            return (
+              <div key={q.pair} className="fx-card">
+                <div className="fx-card-top">
+                  <span>{q.pair}</span>
+                  <span className={`fx-delta-pill ${up ? 'fx-delta-up' : 'fx-delta-down'}`}>
+                    {up ? '+' : ''}
+                    {pct.toFixed(2)}%
+                  </span>
+                </div>
+                <div className="fx-main-row">
+                  <strong>₹{q.rate.toFixed(2)}</strong>
+                  <svg viewBox="0 0 96 28" className="fx-spark-svg" aria-hidden="true">
+                    <polyline
+                      fill="none"
+                      stroke={up ? '#10b981' : '#f43f5e'}
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={sparkCoords.join(' ')}
+                    />
+                  </svg>
+                </div>
+                <small>
+                  {q.unit} · {q.deltaLabel}
+                </small>
               </div>
-              <strong>₹{q.rate.toFixed(2)}</strong>
-              <small>
-                {q.unit} · {q.deltaLabel}
-              </small>
-            </div>
-          ))}
+            );
+          })}
         </section>
 
         {/* Filter & Search Toolbar */}
