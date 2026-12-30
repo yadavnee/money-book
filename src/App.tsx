@@ -1271,7 +1271,7 @@ export const App: React.FC = () => {
 
           <footer className="editorial-footer">
             <span>LOMBARD · PERSONAL TREASURY &amp; UPI LEDGER</span>
-            <span>SHA-256 AUDIT CHAIN · MONGODB ATLAS</span>
+            <span>BUILT BY NEERAJ YADAV · SHA-256 AUDIT CHAIN · MONGODB ATLAS</span>
             <button type="button" className="link-btn" onClick={() => scrollToChapter('hero')}>
               Back to Top ↑
             </button>
